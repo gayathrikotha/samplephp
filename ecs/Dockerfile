@@ -1,7 +1,7 @@
 # Use official Python base image
 FROM python:3.11-slim
 
-# Set working directory inside container
+# Set working directory inside containerr
 WORKDIR /app
 
 # Copy requirements first for caching
