@@ -1,0 +1,30 @@
+name: ECS Deployment
+
+on:
+  push:
+    paths: [ "ecs/**", "Dockerfile" ]
+
+jobs:
+  ecs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker image
+        run: docker build -t sales-etl:${GITHUB_SHA} .
+
+      - name: Tag and Push
+        run: |
+          docker tag sales-etl:${GITHUB_SHA} ${{ secrets.ECR_REGISTRY }}/sales-etl:${GITHUB_SHA}
+          docker push ${{ secrets.ECR_REGISTRY }}/sales-etl:${GITHUB_SHA}
+
+      - name: Deploy ECS
+        run: |
+          aws ecs update-service \
+            --cluster sales-etl-cluster \
+            --service sales-etl-service \
+            --force-new-deployment
